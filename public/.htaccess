@@ -1,0 +1,10 @@
+# SPA (React Router): al recargar /productos, Apache debe servir index.html.
+# Si el sitio vive en un subdirectorio, cambiá las dos líneas RewriteBase a esa ruta (ej. /tienda/).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
