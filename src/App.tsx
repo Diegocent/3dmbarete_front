@@ -18,6 +18,7 @@ import { AdminPedidosPage } from "@/pages/AdminPedidosPage";
 import { AdminUsuariosPage } from "@/pages/AdminUsuariosPage";
 import { AdminCodigosPage } from "@/pages/AdminCodigosPage";
 import { AdminSitePage } from "@/pages/AdminSitePage";
+import { RouteSeo } from "@/components/seo/route-seo";
 
 function RequireAdmin() {
   const { user, status } = useAuth();
@@ -33,6 +34,7 @@ function RequireAdmin() {
 export default function App() {
   return (
     <>
+      <RouteSeo />
       <Routes>
         <Route path="/" element={<PublicLayout />}>
           <Route index element={<HomePage />} />

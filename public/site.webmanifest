@@ -1,0 +1,16 @@
+{
+  "name": "3D Mbarete",
+  "short_name": "3D Mbarete",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#be123c",
+  "lang": "es-PY",
+  "icons": [
+    {
+      "src": "/MBARETE-3D.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

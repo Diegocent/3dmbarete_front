@@ -407,7 +407,7 @@ function ProductCards({ items, onOpen }: { items: ProductDTO[]; onOpen: (p: Prod
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               )}
             >
-              <div className="relative aspect-[4/3] w-full shrink-0 bg-muted">
+              <div className="relative aspect-[4/3] w-full shrink-0 bg-white">
                 {p.loyaltyOnly ? (
                   <span className="absolute right-2 top-2 z-10 flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground shadow-sm">
                     <Star className="h-3 w-3" aria-hidden />
@@ -417,7 +417,7 @@ function ProductCards({ items, onOpen }: { items: ProductDTO[]; onOpen: (p: Prod
                 <img
                   src={img}
                   alt={p.name}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                  className="absolute inset-0 h-full w-full object-contain p-2 transition duration-300 group-hover:scale-[1.02]"
                 />
               </div>
               <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">

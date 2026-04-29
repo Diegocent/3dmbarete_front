@@ -41,8 +41,18 @@ export const contactSchema = z.object({
   name: z.string().min(2).max(80),
   email: z.string().email(),
   phone: z.string().max(40).optional().or(z.literal("")),
+  city: z.string().trim().min(2).max(120),
   type: z.enum(["presupuesto", "soporte", "otro"]),
+  intendedUse: z.string().trim().max(400).optional().or(z.literal("")),
   message: z.string().min(10).max(4000),
+}).superRefine((data, ctx) => {
+  if (data.type === "presupuesto" && !data.intendedUse?.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Indicá el tipo de uso que desea darle",
+      path: ["intendedUse"],
+    });
+  }
 });
 
 const partnerUploadPathRegex = /^\/uploads\/partners\/[A-Za-z0-9._-]+$/;

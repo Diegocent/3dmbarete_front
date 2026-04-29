@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiUrl } from "@/lib/api";
+import { SOCIAL_LINKS } from "@/lib/social-links";
+import { WhatsAppBrandIcon } from "@/components/layout/brand-social-icons";
 import { BrandPanel } from "@/components/brand/brand-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,11 +18,64 @@ export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
   const [type, setType] = useState<"presupuesto" | "soporte" | "otro">("presupuesto");
+  const [intendedUse, setIntendedUse] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const appliedFromQuery = useRef(false);
+
+  const typeLabel: Record<typeof type, string> = {
+    presupuesto: "Presupuesto",
+    soporte: "Soporte",
+    otro: "Otro",
+  };
+  const canContinueByWhatsApp = Boolean(
+    name.trim() &&
+      email.trim() &&
+      city.trim() &&
+      type.trim() &&
+      message.trim() &&
+      (type !== "presupuesto" || intendedUse.trim()),
+  );
+  const whatsappDisabled = loading;
+
+  const whatsappPhone = (() => {
+    const raw = SOCIAL_LINKS.whatsapp.trim();
+    const waMatch = raw.match(/wa\.me\/([0-9]+)/i);
+    if (waMatch?.[1]) return waMatch[1];
+    const phoneParam = (() => {
+      try {
+        const u = new URL(raw);
+        return u.searchParams.get("phone");
+      } catch {
+        return null;
+      }
+    })();
+    return (phoneParam ?? "").replace(/\D/g, "");
+  })();
+
+  const whatsappHref = (() => {
+    const fallback = whatsappPhone ? `https://api.whatsapp.com/send?phone=${whatsappPhone}` : SOCIAL_LINKS.whatsapp;
+    if (!canContinueByWhatsApp) return fallback;
+    const lines = [
+      "Hola, continúo esta consulta desde el formulario web:",
+      "",
+      `Nombre: ${name.trim()}`,
+      `Correo: ${email.trim()}`,
+      `Teléfono: ${phone.trim() || "No indicado"}`,
+      `Ciudad: ${city.trim()}`,
+      `Tipo: ${typeLabel[type]}`,
+      type === "presupuesto" ? `Tipo de uso: ${intendedUse.trim()}` : null,
+      "",
+      "Mensaje:",
+      message.trim(),
+    ].filter(Boolean);
+    const text = encodeURIComponent(lines.join("\n"));
+    if (!whatsappPhone) return `${fallback}${fallback.includes("?") ? "&" : "?"}text=${text}`;
+    return `https://api.whatsapp.com/send?phone=${whatsappPhone}&text=${text}&type=phone_number&app_absent=0`;
+  })();
 
   useEffect(() => {
     if (appliedFromQuery.current) return;
@@ -70,16 +125,42 @@ export function ContactForm() {
     }
   };
 
+  const handleWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (loading) {
+      e.preventDefault();
+      return;
+    }
+    const missing: string[] = [];
+    if (!name.trim()) missing.push("nombre");
+    if (!email.trim()) missing.push("correo");
+    if (!city.trim()) missing.push("ciudad");
+    if (!type.trim()) missing.push("tipo");
+    if (type === "presupuesto" && !intendedUse.trim()) missing.push("tipo de uso");
+    if (!message.trim()) missing.push("mensaje");
+
+    if (missing.length > 0) {
+      e.preventDefault();
+      toast({
+        variant: "destructive",
+        title: "Faltan datos para WhatsApp",
+        description: `Completá: ${missing.join(", ")}.`,
+      });
+    }
+  };
+
   return (
     <BrandPanel className="mx-auto w-full max-w-lg shadow-md shadow-primary/[0.06]">
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-muted-foreground">Completá el formulario; recibirás confirmación en pantalla al enviar.</p>
         <div className="space-y-2">
-          <Label htmlFor="c-name">Nombre</Label>
+          <Label htmlFor="c-name">
+            Nombre <span className="text-destructive">*</span>
+          </Label>
           <Input id="c-name" value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="c-email">Email</Label>
+          <Label htmlFor="c-email">
+            Email <span className="text-destructive">*</span>
+          </Label>
           <Input id="c-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div className="space-y-2">
@@ -87,7 +168,13 @@ export function ContactForm() {
           <Input id="c-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label>Tipo</Label>
+          <Label htmlFor="c-city">Ciudad</Label>
+          <Input id="c-city" value={city} onChange={(e) => setCity(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label>
+            Tipo <span className="text-destructive">*</span>
+          </Label>
           <Select value={type} onValueChange={(v) => setType(v as typeof type)}>
             <SelectTrigger>
               <SelectValue />
@@ -99,14 +186,43 @@ export function ContactForm() {
             </SelectContent>
           </Select>
         </div>
+        {type === "presupuesto" ? (
+          <div className="space-y-2">
+            <Label htmlFor="c-intended-use">Tipo de uso o tipo de piezas que deseas imprimir</Label>
+            <Input
+              id="c-intended-use"
+              value={intendedUse}
+              onChange={(e) => setIntendedUse(e.target.value)}
+              placeholder="Imprimir piezas, figuras, materos, etc"
+              className="placeholder:text-muted-foreground/45"
+            />
+          </div>
+        ) : null}
         <div className="space-y-2">
-          <Label htmlFor="c-msg">Mensaje</Label>
+          <Label htmlFor="c-msg">
+            Mensaje <span className="text-destructive">*</span>
+          </Label>
           <Textarea id="c-msg" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} required />
         </div>
         {feedback ? <p className="text-sm text-primary">{feedback}</p> : null}
-        <Button type="submit" className="w-full shadow-md shadow-primary/15" disabled={loading}>
-          {loading ? "Enviando…" : "Enviar"}
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button type="submit" className="w-full shadow-md shadow-primary/15" disabled={loading}>
+            {loading ? "Enviando…" : "Enviar"}
+          </Button>
+          {whatsappDisabled ? (
+            <Button type="button" variant="outline" className="w-full border-[#25D366]/40 text-[#1f8f49]" disabled>
+              <WhatsAppBrandIcon className="mr-2 h-4 w-4 text-[#25D366]" />
+              Seguir por WhatsApp
+            </Button>
+          ) : (
+            <Button asChild type="button" variant="outline" className="w-full border-[#25D366]/40 text-[#1f8f49] hover:bg-[#25D366]/10">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={handleWhatsAppClick}>
+                <WhatsAppBrandIcon className="mr-2 h-4 w-4 text-[#25D366]" />
+                Seguir por WhatsApp
+              </a>
+            </Button>
+          )}
+        </div>
       </form>
     </BrandPanel>
   );
