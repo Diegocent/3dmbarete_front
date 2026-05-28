@@ -42,6 +42,9 @@ export function AdminHeader() {
           <Button asChild variant="ghost" size="sm" className="text-foreground/80 hover:text-primary">
             <Link to="/admin/sitio">Sitio</Link>
           </Button>
+          <Button asChild variant="ghost" size="sm" className="text-foreground/80 hover:text-primary">
+            <Link to="/admin/cuenta">Mi cuenta</Link>
+          </Button>
           <Button asChild variant="outline" size="sm" className="border-primary/20">
             <Link to="/">Ver sitio</Link>
           </Button>

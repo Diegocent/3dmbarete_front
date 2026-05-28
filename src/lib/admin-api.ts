@@ -77,6 +77,17 @@ export async function adminUpdateUserRole(
   return jsonOrMessage(res);
 }
 
+export async function adminSetUserPassword(
+  userId: string,
+  newPassword: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const res = await apiFetch(`/api/admin/users/${userId}/password`, {
+    method: "PATCH",
+    body: JSON.stringify({ newPassword }),
+  });
+  return jsonOrMessage(res);
+}
+
 export async function adminFetchLoyaltyCodes(): Promise<LoyaltyCodeRow[]> {
   const res = await apiFetch("/api/admin/loyalty-codes");
   if (!res.ok) throw new Error(await readApiError(res));

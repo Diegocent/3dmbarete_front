@@ -18,6 +18,7 @@ import { AdminPedidosPage } from "@/pages/AdminPedidosPage";
 import { AdminUsuariosPage } from "@/pages/AdminUsuariosPage";
 import { AdminCodigosPage } from "@/pages/AdminCodigosPage";
 import { AdminSitePage } from "@/pages/AdminSitePage";
+import { AdminCuentaPage } from "@/pages/AdminCuentaPage";
 import { RouteSeo } from "@/components/seo/route-seo";
 
 function RequireAdmin() {
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="usuarios" element={<AdminUsuariosPage />} />
             <Route path="codigos" element={<AdminCodigosPage />} />
             <Route path="sitio" element={<AdminSitePage />} />
+            <Route path="cuenta" element={<AdminCuentaPage />} />
           </Route>
         </Route>
 

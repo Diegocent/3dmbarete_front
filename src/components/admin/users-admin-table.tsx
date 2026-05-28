@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { TablePagination } from "./table-pagination";
 import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog";
+import { SetUserPasswordDialog } from "@/components/admin/set-user-password-dialog";
 
 const ROLE_LABEL: Record<string, string> = {
   CUSTOMER: "Cliente",
@@ -42,6 +43,7 @@ export function UsersAdminTable({ initialUsers }: Props) {
     nextRole: string;
     prevRole: string;
   } | null>(null);
+  const [passwordUser, setPasswordUser] = useState<{ userId: string; email: string } | null>(null);
 
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState<string>("ALL");
@@ -141,6 +143,7 @@ export function UsersAdminTable({ initialUsers }: Props) {
               <th className="p-3">Rol</th>
               <th className="p-3">Fidelidad</th>
               <th className="p-3">Registrado</th>
+              <th className="p-3">Contraseña</th>
             </tr>
           </thead>
           <tbody>
@@ -190,6 +193,17 @@ export function UsersAdminTable({ initialUsers }: Props) {
                   <td className="p-3 text-xs text-muted-foreground">
                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString("es-PY") : "—"}
                   </td>
+                  <td className="p-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-xs"
+                      onClick={() => setPasswordUser({ userId: u.id, email: u.email })}
+                    >
+                      Cambiar
+                    </Button>
+                  </td>
                 </tr>
               );
             })}
@@ -204,6 +218,15 @@ export function UsersAdminTable({ initialUsers }: Props) {
           <TablePagination page={page} pageSize={pageSize} totalItems={filtered.length} onPageChange={setPage} onPageSizeChange={setPageSize} />
         )}
       </div>
+
+      {passwordUser && (
+        <SetUserPasswordDialog
+          open={!!passwordUser}
+          onOpenChange={(o) => !o && setPasswordUser(null)}
+          userId={passwordUser.userId}
+          email={passwordUser.email}
+        />
+      )}
 
       <ConfirmActionDialog
         open={!!rolePending}

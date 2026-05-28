@@ -1,9 +1,15 @@
 node_modules
 dist
 *.local
-.env
-.env.production
-.env.development.local
-.env.production.local
-*.tsbuildinfo
 coverage
+*.tsbuildinfo
+
+# Entorno Vite (solo plantillas en el repo)
+.env
+.env.*
+!.env.example
+.env.localback
+
+# Secretos
+*.pem
+*.key
